@@ -1,5 +1,6 @@
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { skills } from '@shared/data.js';
+import { usePrefersReducedMotion } from '@shared/hooks/usePrefersReducedMotion.js';
 import { Starburst } from './Decorations.jsx';
 
 /**
@@ -13,6 +14,8 @@ const SYMBOL_OVERRIDES = {
   'Security-First AI Tooling': 'Sf',
   // Default derivation gives "Sd", colliding with Spec-Driven Development.
   'Serverless Data Pipelines at Scale': 'Sv',
+  // Default derivation gives "Ss", colliding with Security Standards Authorship.
+  'Secure SDLC & Supply Chain': 'Sc',
 };
 
 /**
@@ -52,6 +55,18 @@ function symbolFor(name) {
   return words[0][0] + words[1][0].toLowerCase();
 }
 
+/**
+ * Height of the fixed nav, read from the same custom property the nav itself uses so
+ * the two cannot drift. Falls back to 0 when the property is missing or unparseable,
+ * which degrades to the old viewport-top behaviour rather than throwing.
+ */
+function navOffset() {
+  if (typeof window === 'undefined' || !document.documentElement) return 0;
+  const raw = getComputedStyle(document.documentElement).getPropertyValue('--nav-height');
+  const px = parseFloat(raw);
+  return Number.isFinite(px) ? px : 0;
+}
+
 /** Category-driven palette token — coral, gold, turquoise, pink, violet. */
 function categoryToken(idx) {
   const tokens = ['coral', 'gold', 'turquoise', 'pink', 'violet'];
@@ -71,6 +86,8 @@ function categoryToken(idx) {
 export function Skills() {
   const [activeKey, setActiveKey] = useState(null);
   const detailId = useId();
+  const detailRef = useRef(null);
+  const reduced = usePrefersReducedMotion();
 
   let runningNumber = 0;
   const groups = skills.map((g, gi) => ({
@@ -90,7 +107,37 @@ export function Skills() {
   }));
 
   const handleSelect = (key) => {
-    setActiveKey((cur) => (cur === key ? null : key));
+    const next = activeKey === key ? null : key;
+    setActiveKey(next);
+
+    // R6.5 — the dossier renders after all five category groups, so it can sit far
+    // below the tile just tapped and the panel appears to do nothing: ~2,400px away
+    // at 390px wide, and still below the fold on a 1440x900 desktop. Rather than
+    // guess a breakpoint, ask whether the panel is actually visible. `nearest` then
+    // scrolls the minimum needed, so a panel already on screen does not jump.
+    //
+    // This sits OUTSIDE the setState updater on purpose: React may invoke an updater
+    // more than once (StrictMode, concurrent rendering), and an updater that scrolls
+    // the page is not pure. Reading `activeKey` from the current render is correct
+    // here because a click handler always sees the state its render was built from.
+    if (!next || typeof window === 'undefined') return;
+    window.requestAnimationFrame(() => {
+      const el = detailRef.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      // The nav is position:fixed, so the top `--nav-height` pixels of the viewport are
+      // covered. Testing `r.top >= 0` called a panel "visible" while its category label
+      // and heading sat behind the bar, and refused to scroll. Measured: panel top 20,
+      // heading at y=66, nav 0..68. `.periodic__detail` carries a matching
+      // scroll-margin-top so the scroll itself clears the bar too.
+      const visible = r.top >= navOffset() && r.bottom <= window.innerHeight;
+      if (visible) return;
+      // 'instant' rather than 'auto': per CSSOM-View, 'auto' defers to the computed
+      // scroll-behavior, and globals.css sets `html { scroll-behavior: smooth }`. So
+      // 'auto' would NOT be instant here — the reduced-motion guarantee would rest
+      // entirely on a media query in another file (P95).
+      el.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'nearest' });
+    });
   };
 
   const activeElement = (() => {
@@ -159,6 +206,7 @@ export function Skills() {
 
         <div
           id={detailId}
+          ref={detailRef}
           className={`periodic__detail${activeElement ? ' periodic__detail--open' : ''}`}
           role="region"
           aria-live="polite"

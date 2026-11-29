@@ -136,7 +136,12 @@ export const skills = [
       {
         name: 'Infrastructure as Code (IaC)',
         detail:
-          'Builds repeatable infrastructure from code, including the golden-image pipeline behind the ephemeral PCI VDI workspace.',
+          'Builds repeatable infrastructure from code: WAF and network controls in OpenTofu, and the golden-image pipeline behind the ephemeral PCI VDI workspace.',
+      },
+      {
+        name: 'Kubernetes & EKS Platform Security',
+        detail:
+          'Runs workloads on EKS: Helm-based deploys from a shared pipeline, self-hosted Renovate for central dependency management, and External Secrets pulling from AWS Secrets Manager.',
       },
       {
         name: 'Security Automation',
@@ -224,9 +229,14 @@ export const skills = [
           'Provisioned and rotated 55+ TLS/SAML certificates, CSRs, SSH key pairs, and OIDC credentials across 40+ financial-institution and vendor integrations with no cert-expiry outages.',
       },
       {
+        name: 'Secure SDLC & Supply Chain',
+        detail:
+          'Hardened the pull-request security gate with malware and secrets scanning on changed files, moved scans ahead of the deploy pipeline, and made the gate mandatory org-wide.',
+      },
+      {
         name: 'WAF & Edge Security',
         detail:
-          'Engineered a Python tool that enabled Cloudflare Page Shield across 100% of production zones, closing PCI DSS 4.0 script-integrity gaps the Terraform provider could not express.',
+          'Mitigated a critical CVE at the edge within 24 hours with a canary-validated WAF rule, and enabled Cloudflare Page Shield across 100% of production zones to close PCI DSS 4.0 script-integrity gaps the Terraform provider could not express.',
       },
       {
         name: 'Zero Trust Network Access',
@@ -247,6 +257,16 @@ export const skills = [
         name: 'PCI DSS',
         detail:
           'Built cardholder-data controls, endpoint DLP, a clean-room VDI workspace, and the Page Shield rollout that closed PCI DSS 4.0 script-integrity requirements.',
+      },
+      {
+        name: 'CJIS Security Policy',
+        detail:
+          'Completed a CJIS Security Policy v6.1 assessment for a prospective police department customer, and supports recurring TX-RAMP and Virginia DCJS compliance reporting.',
+      },
+      {
+        name: 'HIPAA',
+        detail:
+          'Led HIPAA audit readiness alongside SOC 2 Type 2: an outstanding-controls tracker, a vulnerability disclosure program, and open controls closed out in Drata.',
       },
       {
         name: 'Compliance Evidence Automation',
@@ -300,12 +320,16 @@ export const skills = [
 /**
  * Work experience — most recent first. Each role separates leadership impact from technical delivery.
  *
- * NOTE on the Benchmark Analytics entry: the role started Aug 2026 and carries NO
- * bullets by the owner's decision. Nothing has been earned there yet, and job-
- * description scope is not accomplishment (L4). The card intentionally shows the
- * post and its environment only. Add bullets when real outcomes land, marked with
- * their own numbers. Lumin-era scale figures are snapshots as of departure
- * (Aug 2026) and are deliberately frozen.
+ * NOTE on the Benchmark Analytics entry: this carried no bullets from Aug to Nov 2026,
+ * because job-description scope is not accomplishment (L4). It now carries delivered
+ * work, taken from the master profile's "Resume-ready versions (public-safe wording)"
+ * list rather than from its raw delivered-work notes. That distinction matters: the
+ * owner wrote those replacements on 2026-11-10 specifically because two of the raw
+ * bullets described a current employer's weaknesses in public, where coworkers and
+ * law-enforcement customers can read them. Use the public-safe wording here.
+ *
+ * Still NOT claimable per the master profile: GovCloud.
+ * Lumin-era scale figures are snapshots as of departure (Aug 2026), deliberately frozen.
  * @type {ExperienceEntry[]}
  */
 export const experience = [
@@ -314,12 +338,23 @@ export const experience = [
     role: 'Senior Cloud Security Engineer',
     start: '2026-08',
     end: 'Present',
-    leadership: [],
-    delivery: [],
+    leadership: [
+      'Led SOC 2 Type 2 and HIPAA audit readiness: built the outstanding-controls tracker, launched a vulnerability disclosure program, and closed open controls in Drata',
+      'Completed a CJIS Security Policy v6.1 assessment for a prospective police department customer, and support recurring TX-RAMP and Virginia DCJS compliance reporting',
+      'Rolled out an org-wide ruleset requiring a pull-request security gate before merge, moving malware and secrets scanning out of the deploy pipeline and in front of it',
+    ],
+    delivery: [
+      'Designed a FIPS TLS, WAF-protected static-IP ingress for a law enforcement integration, built in OpenTofu at about an eighth of the cost of the alternative',
+      'Migrated CI/CD from self-hosted GitLab to GitHub Actions on shared reusable deploy workflows (Docker to ECR to Helm on EKS), moving the first production service with no change to its build output',
+      'Mitigated a critical CVE at the edge within 24 hours with a canary-validated WAF rule, and started a company software inventory for future exposure checks',
+      'Deployed self-hosted Renovate on EKS for central dependency management, with secrets held in AWS Secrets Manager via External Secrets',
+      'Restored the vulnerability scanner with no data loss, traced the failure to a long-standing defect, and added the monitoring and backups that surface scanning gaps right away',
+      'Traced PostgreSQL storage growth to query temp-file spill and CDC WAL retention, and recommended database guardrails to prevent it',
+    ],
     metrics: [
       { label: 'Focus', value: 'Cloud Security' },
       { label: 'Platform', value: 'AWS · EKS' },
-      { label: 'Compliance', value: 'CJIS · SOC 2' },
+      { label: 'Compliance', value: 'SOC 2 · CJIS · HIPAA' },
     ],
   },
   {
@@ -456,17 +491,6 @@ export const projects = [
   },
   {
     kind: 'work',
-    title: 'Cloudflare Page Shield Rollout for PCI DSS 4.0',
-    date: '2026',
-    summary: 'Python tooling that enabled Page Shield across every production zone when the Terraform provider had no support for it.',
-    description:
-      'PCI DSS 4.0 requirements 6.4.3 and 11.6.1 demand script-integrity monitoring on payment pages, and the Cloudflare Terraform provider could not express it. Engineered a Python tool that enabled Page Shield across every production zone directly against the API, then built the script and connection inventory the SOC uses to justify what runs on those pages. Also deployed API Shield to client zones and remediated external pen-test WAF findings.',
-    tags: ['Cloudflare', 'Page Shield', 'API Shield', 'PCI DSS 4.0', 'Python', 'Edge Security'],
-    impact: 'Closed the script-integrity gap platform-wide ahead of provider support, and left the SOC an authoritative inventory of what executes on payment pages.',
-    links: [],
-  },
-  {
-    kind: 'work',
     title: 'Ephemeral VDI Workspace for PCI Data Handling',
     date: 'Feb 2026',
     summary: 'Clean-room VDI environment for PCI data. A weekly pipeline builds a golden image, and each user session runs in an ephemeral VDI instance provisioned from it.',
@@ -474,17 +498,6 @@ export const projects = [
       'Built a secure workspace for handling PCI cardholder data end to end: private VPC and networking, a hardened golden image with security agents baked in, WorkSpaces Pools, and a weekly automated image-refresh pipeline carried through pilot. Each user session runs in an ephemeral instance provisioned from the freshly built image, so every session begins from a known-clean state.',
     tags: ['PCI DSS', 'VDI', 'AWS WorkSpaces', 'Ephemeral Infrastructure', 'Golden Image Pipeline', 'Compliance Engineering'],
     impact: 'Established a clean-room pattern for PCI data handling, with no carryover state between rebuilds and no always-on infrastructure left standing.',
-    links: [],
-  },
-  {
-    kind: 'work',
-    title: 'Enterprise Cloud Security Posture Management',
-    date: 'Nov 2025',
-    summary: 'Evaluated three CSPM platforms for the SOC, then designed the account-onboarding, alerting, and remediation workflows behind the one that shipped.',
-    description:
-      'Led the end-to-end deployment of a Cloud Security Posture Management solution across a multi-account AWS environment. Evaluated and stood up three candidate platforms, designed onboarding workflows, integrated with existing alerting infrastructure, and partnered with engineering leadership on remediation processes.',
-    tags: ['AWS', 'CSPM', 'Multi-Account', 'Compliance', 'Leadership'],
-    impact: 'Gave engineering leadership a repeatable onboarding and remediation process, turning posture findings into tracked, owned work.',
     links: [],
   },
   {
@@ -575,18 +588,6 @@ export const projects = [
   },
   {
     kind: 'oss',
-    title: 'splashpass: Privacy-Preserving Captive Portal Automation',
-    date: 'Jun 2026',
-    summary:
-      'Clears public-WiFi captive portals with throwaway data, detecting the splash page, filling it with a fresh randomized identity, submitting, and verifying you are online.',
-    description:
-      'Detects captive portals via OS connectivity probes, classifies online versus captive, extracts the portal URL through redirect, meta-refresh, then body scan, and picks the actual registration form while skipping newsletter, search, and login forms. Clicks through the portal exactly as offered and never bypasses payment.',
-    tags: ['Privacy Engineering', 'PII-Safe Logging', 'macOS', 'Python', 'Open Source', 'MIT'],
-    impact: 'Privacy by design with a hard guarantee: no submitted field value is ever written to a log, only field categories and counts, and the 156-test suite asserts it.',
-    links: [{ label: 'GitHub', url: 'https://github.com/Realgagenichols/splashpass' }],
-  },
-  {
-    kind: 'oss',
     title: 'claude-dlp-guard: DLP for AI-Assisted Development',
     date: 'May 2026',
     summary:
@@ -596,18 +597,6 @@ export const projects = [
     tags: ['DLP', 'Claude Code Plugin', 'Deterministic Classification', 'Python', 'Open Source', 'MIT'],
     impact: 'A deterministic guardrail against regulated-data exposure during AI-assisted development.',
     links: [{ label: 'GitHub', url: 'https://github.com/Realgagenichols/claude-dlp-guard' }],
-  },
-  {
-    kind: 'oss',
-    title: 'mission-control: Claude Session Orchestration',
-    date: 'May 2026',
-    summary:
-      'A localhost web app to launch, manage, and monitor multiple Claude Code sessions from the browser.',
-    description:
-      'Single-process FastAPI + WebSockets app that drives Claude child processes via asyncio with an aiosqlite store. Bound to loopback with defense-in-depth middleware that rejects non-local clients, plus a fake-Claude harness for end-to-end UI testing without burning tokens.',
-    tags: ['FastAPI', 'WebSockets', 'asyncio', 'Local-First Security', 'Open Source', 'MIT'],
-    impact: 'Production-grade local tooling: loopback-only by default, requirements-traced tests, and a clean subprocess lifecycle.',
-    links: [{ label: 'GitHub', url: 'https://github.com/Realgagenichols/mission-control' }],
   },
 ];
 

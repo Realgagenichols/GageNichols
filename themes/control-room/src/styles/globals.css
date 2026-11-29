@@ -240,6 +240,9 @@ body {
   top: 8px;
   left: 8px;
   padding: 8px 14px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;   /* R6.3 */
   background: var(--coral);
   color: #fff;
   font-family: var(--font-display);
@@ -433,7 +436,7 @@ main.console {
 /* --- Section coordinate label --- */
 .coord {
   font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-size: 0.75rem;   /* R6.2 floor: 12px */
   letter-spacing: 0.32em;
   text-transform: uppercase;
   color: var(--turquoise-bright);
@@ -564,6 +567,8 @@ main.console {
   align-items: center;
   gap: 12px;
   flex-shrink: 0;
+  /* R6.3 tap floor. The brand is a link, so it needs the full 44px. */
+  min-height: 44px;
 }
 
 .nav__brand-atom {
@@ -578,6 +583,22 @@ main.console {
   letter-spacing: 0.08em;
   color: var(--text-strong);
   white-space: nowrap;
+}
+
+/* R6.4 — the wordmark costs 150px that a 320px nav does not have. Below 520px the
+   atom alone is the home link; aria-label on .nav__brand keeps the accessible name. */
+@media (max-width: 519.98px) {
+  .nav__id {
+    display: none;
+  }
+  .nav__brand-atom {
+    width: 40px;
+    height: 40px;
+  }
+  .nav__brand {
+    min-width: 44px;   /* R6.3: the atom is the whole target once the wordmark goes */
+    justify-content: center;
+  }
 }
 
 [data-theme='light'] .nav__id {
@@ -602,6 +623,7 @@ main.console {
   align-items: center;
   gap: 8px;
   padding: 8px 16px;
+  min-height: 44px;   /* R6.3: desktop nav pills too, touch laptops exist */
   background: transparent;
   border: 1px solid transparent;
   border-radius: var(--pill-radius);
@@ -670,8 +692,10 @@ main.console {
 .nav__menu-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   padding: 8px 14px;
+  min-height: 44px;   /* R6.3 */
   border: 1px solid rgba(34, 211, 238, 0.45);
   background: rgba(34, 211, 238, 0.08);
   color: var(--turquoise-bright);
@@ -741,8 +765,10 @@ main.console {
 .theme-toggle {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   padding: 8px 14px;
+  min-height: 44px;   /* R6.3 */
   border: 1px solid var(--gold);
   background: rgba(251, 191, 36, 0.1);
   border-radius: var(--pill-radius);
@@ -841,7 +867,7 @@ main.console {
   gap: 14px;
   align-items: center;
   font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-size: 0.75rem;   /* R6.2 floor: 12px */
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--text-dim);
@@ -1070,44 +1096,6 @@ main.console {
   object-position: center 35%;
 }
 
-.id-badge__est {
-  position: absolute;
-  top: -8px;
-  right: -8px;
-  width: 86px;
-  height: 86px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-display);
-  font-size: 0.7rem;
-  letter-spacing: 0.08em;
-  color: #ffffff;
-  text-align: center;
-  z-index: 2;
-}
-
-.id-badge__est-burst {
-  position: absolute;
-  inset: 0;
-  color: var(--coral);
-}
-
-.id-badge__est-text {
-  position: relative;
-  z-index: 1;
-  background: var(--coral);
-  border-radius: 50%;
-  width: 54px;
-  height: 54px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  line-height: 1.05;
-  box-shadow: 0 4px 12px rgba(224, 57, 59, 0.4);
-}
-
 .id-badge__caption-row {
   display: grid;
   gap: 8px;
@@ -1129,7 +1117,7 @@ main.console {
   font-family: var(--font-mono);
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  font-size: 0.74rem;
+  font-size: 0.75rem;   /* R6.2 floor: 12px */
 }
 .id-badge__caption strong {
   color: var(--text-strong);
@@ -1212,7 +1200,7 @@ main.console {
 
 .punch-card__label {
   font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-size: 0.75rem;   /* R6.2 floor: 12px */
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--turquoise-bright);
@@ -1395,7 +1383,7 @@ main.console {
 
 .element__number {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 0.75rem;   /* R6.2 floor: 12px */
   align-self: flex-end;
   color: var(--text-faint);
   letter-spacing: 0.05em;
@@ -1408,7 +1396,7 @@ main.console {
   letter-spacing: 0.02em;
 }
 .element__name {
-  font-size: 0.72rem;
+  font-size: 0.75rem;   /* R6.2 floor: 12px */
   font-weight: 700;
   color: var(--text-dim);
   line-height: 1.18;
@@ -1487,6 +1475,9 @@ main.console {
   display: flex;
   align-items: center;
   box-shadow: var(--shadow-card);
+  /* R6.5: the nav is fixed, so a scroll that stops at viewport-top hides this panel's
+     heading behind it. Keep the bar's height clear plus a little breathing room. */
+  scroll-margin-top: calc(var(--nav-height) + 12px);
 }
 [data-theme='light'] .periodic__detail {
   background: #fffdf5;
@@ -1533,7 +1524,7 @@ main.console {
 
 .dossier__chip-num {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.75rem;   /* R6.2 floor: 12px */
   letter-spacing: 0.1em;
   opacity: 0.85;
 }
@@ -1546,7 +1537,7 @@ main.console {
 .dossier__category {
   display: inline-block;
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.75rem;   /* R6.2 floor: 12px */
   letter-spacing: 0.22em;
   color: var(--gold-bright);
   text-transform: uppercase;
@@ -1618,6 +1609,26 @@ main.console {
 .role {
   position: relative;
   padding-left: 50px;
+  /* R6.1 — grid items default to min-width:auto, so .role refused to shrink below
+     its content's min-content width and pushed the document to 342px at a 320px
+     viewport. Because .nav and .bg-decor are position:fixed they then inherited the
+     widened document, which made one root cause look like three overflows. */
+  min-width: 0;
+}
+
+/* Narrow phones cannot afford a 50px rail inset. */
+@media (max-width: 519.98px) {
+  .role {
+    padding-left: 38px;
+  }
+  .timeline::before {
+    left: 10px;
+  }
+  .role__lamp {
+    left: -6px;
+    width: 32px;
+    height: 32px;
+  }
 }
 
 @media (min-width: 768px) {
@@ -1796,7 +1807,7 @@ main.console {
 
 .role__metric-label {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.75rem;   /* R6.2 floor: 12px */
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--text-dim);
@@ -1921,7 +1932,11 @@ main.console {
      the grid's auto rows stretch to absorb the extra height, which in turn
      stretches flex children (tag pills, link buttons) taller than their text
      and pins the text to the top. Packing rows to the start keeps every row at
-     its natural height and leaves any slack at the card's bottom. */
+     its natural height and leaves any slack at the card's bottom.
+     NOTE: `.briefing__link` and `.briefing__case-toggle` now carry an explicit
+     `min-height: 44px` for the R6.3 tap floor, so they ARE deliberately taller
+     than their text. That is intentional and does not reopen the bug above,
+     which was about rows stretching, not about a declared minimum. */
   align-content: start;
   overflow: hidden;
   transition: border-color 220ms, transform 220ms, box-shadow 220ms;
@@ -1969,7 +1984,7 @@ main.console {
 
 .briefing__file-id {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.75rem;   /* R6.2 floor: 12px */
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--turquoise-bright);
@@ -2023,7 +2038,7 @@ main.console {
 }
 .briefing__tag {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.75rem;   /* R6.2 floor: 12px */
   letter-spacing: 0.12em;
   text-transform: uppercase;
   padding: 4px 10px;
@@ -2068,6 +2083,9 @@ main.console {
   color: var(--turquoise-bright);
   border: 1.5px solid var(--turquoise);
   padding: 7px 14px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;   /* R6.3 */
   border-radius: var(--pill-radius);
   transition: background 160ms, color 160ms;
 }
@@ -2102,6 +2120,9 @@ main.console {
   background: none;
   border: 1.5px solid var(--coral);
   padding: 7px 14px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;   /* R6.3 */
   border-radius: var(--pill-radius);
   cursor: pointer;
   transition: background 160ms, color 160ms;
@@ -2136,7 +2157,7 @@ main.console {
 
 .case-study__heading {
   font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-size: 0.75rem;   /* R6.2 floor: 12px */
   letter-spacing: 0.28em;
   text-transform: uppercase;
   color: var(--turquoise-bright);
@@ -2520,4 +2541,51 @@ main.console {
   display: inline-block;
   vertical-align: middle;
   color: var(--gold);
+}
+
+
+/* =========================================================================
+   MOBILE SCALING PASS (changes/mobile-scaling, R6.1-R6.5)
+   Phone-only rhythm. Everything here is scoped under max-width so the
+   desktop layout at >=1024px is untouched.
+   ========================================================================= */
+@media (max-width: 767.98px) {
+  /* Sections carried a 72px gutter sized for a 1440px canvas. */
+  .hero,
+  .about,
+  .skills,
+  .experience,
+  .projects {
+    margin-bottom: 44px;
+  }
+
+  /* Project cards: 13 of them at ~736px each dominate the page. Tighter box,
+     same content. */
+  .briefing {
+    padding: 18px 16px 16px;
+    gap: 10px;
+  }
+
+  /* Role metric tiles sat one per row at 140px min, wasting half the width.
+     Two up fits 320px and halves the rows. */
+  .role__metrics {
+    grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+    gap: 8px;
+    margin: 12px 0;
+  }
+  .role__metric {
+    padding: 8px 10px;
+  }
+  .role__metric-value {
+    font-size: 1.3rem;
+  }
+
+  /* Capability tiles: 31 of them, two per row. Trim the box, not the label. */
+  .element {
+    padding: 6px 4px 8px;
+  }
+  .periodic__group {
+    padding: 10px;
+    gap: 8px;
+  }
 }

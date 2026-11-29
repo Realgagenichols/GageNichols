@@ -54,23 +54,23 @@ describe('Projects (R4)', () => {
 
   // R4 (changes/open-source-proof): the open-source repos render as cards with
   // working GitHub links pointing at the owner's account.
+  // Asserts the RULE, not a hardcoded repo list: the list went stale the moment the
+  // owner trimmed the showcase, which is exactly lesson L9. The vacuity guard below
+  // is what keeps "every oss card is fine" from being true of an empty set.
   it('renders the open-source repos with GitHub links to the owner account', () => {
     render(<Projects />);
-    const ossUrls = [
-      'https://github.com/Realgagenichols/frisk',
-      'https://github.com/Realgagenichols/tollbooth',
-      'https://github.com/Realgagenichols/splashpass',
-      'https://github.com/Realgagenichols/claude-dlp-guard',
-      'https://github.com/Realgagenichols/mission-control',
-    ];
-    // Sanity-check the data shape first: every oss project carries a GitHub link.
     const oss = projects.filter((p) => p.kind === 'oss');
-    expect(oss).toHaveLength(ossUrls.length);
+    expect(oss.length, 'there are open-source cards to check').toBeGreaterThan(0);
 
     const githubLinks = screen.getAllByRole('link', { name: /github/i });
-    for (const url of ossUrls) {
-      const matching = githubLinks.filter((el) => el.getAttribute('href') === url);
-      expect(matching.length, `no link to ${url}`).toBeGreaterThan(0);
+    for (const project of oss) {
+      const gh = project.links.find((l) => /github/i.test(l.label));
+      expect(gh, `${project.title} carries a GitHub link`).toBeTruthy();
+      expect(gh.url, `${project.title} points at the owner's account`)
+        .toMatch(/^https:\/\/github\.com\/Realgagenichols\/[\w.-]+$/);
+
+      const matching = githubLinks.filter((el) => el.getAttribute('href') === gh.url);
+      expect(matching.length, `no rendered link to ${gh.url}`).toBeGreaterThan(0);
       for (const el of matching) {
         expect(el).toHaveAttribute('target', '_blank');
         expect(el.getAttribute('rel') ?? '').toMatch(/noopener/);
@@ -91,18 +91,25 @@ describe('Projects (R4)', () => {
   // accomplishment with an Experience bullet describes the technical approach and
   // does NOT restate the headline metric Experience already carries.
   it('does not restate experience headline metrics in overlapping project cards', () => {
-    const overlapping = [
+    // Candidates, not a required set: the owner may retire any card. Each one that is
+    // still present must satisfy the rule, and at least one must survive or this
+    // assertion proves nothing (P64).
+    const CANDIDATES = [
       'Enterprise Cloud Security Posture Management',
       'Internal Data Loss Prevention (DLP) Platform',
       'Enterprise Vulnerability Management Program',
     ];
+    const present = CANDIDATES.map((t) => projects.find((p) => p.title === t)).filter(Boolean);
+    expect(present.length, 'at least one overlapping card is still on the site').toBeGreaterThan(0);
+
     const metricTokens = [/\b40\+/, /\b2\.5M\+/, /\b100\+/];
-    for (const title of overlapping) {
-      const project = projects.find((p) => p.title === title);
-      expect(project, `project "${title}" not found`).toBeTruthy();
+    for (const project of present) {
       const text = `${project.summary} ${project.impact}`;
       for (const token of metricTokens) {
-        expect(text, `"${title}" summary/impact should not restate metric ${token}`).not.toMatch(token);
+        expect(
+          text,
+          `"${project.title}" summary/impact should not restate metric ${token}`,
+        ).not.toMatch(token);
       }
     }
   });
