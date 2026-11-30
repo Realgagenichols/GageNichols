@@ -42,9 +42,12 @@ export function Experience() {
               <span className="role__lamp" aria-hidden="true" />
               <div className="role__card">
                 <header className="role__header">
+                  {/* Title first, employer beneath: what the person did carries further
+                      than where they did it, and the headline then sits on the same line
+                      as the date pill instead of below it. */}
                   <div className="role__title-block">
-                    <span className="role__company">{role.company}</span>
                     <span className="role__role">{role.role}</span>
+                    <span className="role__company">{role.company}</span>
                   </div>
                   <span className="role__dates">
                     {formatDate(role.start)} – {formatDate(role.end)}
