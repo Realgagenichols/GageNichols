@@ -114,12 +114,12 @@ describe('Projects (R4)', () => {
     }
   });
 
-  // R4 (changes/tollbooth-case-study): PyPI link + MIT tags on the OSS cards.
-  it('renders the tollbooth PyPI link and MIT on the open-source cards', () => {
+  // R4: gatehouse is the flagship OSS card, with its PyPI link; every OSS card is tagged MIT.
+  it('renders the gatehouse PyPI link and MIT on the open-source cards', () => {
     render(<Projects />);
     const pypi = screen
       .getAllByRole('link', { name: /pypi/i })
-      .filter((el) => el.getAttribute('href') === 'https://pypi.org/project/mcp-tollbooth/');
+      .filter((el) => el.getAttribute('href') === 'https://pypi.org/project/agent-gatehouse/');
     expect(pypi.length, 'no PyPI link').toBeGreaterThan(0);
     expect(pypi[0]).toHaveAttribute('target', '_blank');
     expect(pypi[0].getAttribute('rel') ?? '').toMatch(/noopener/);

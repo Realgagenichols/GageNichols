@@ -181,7 +181,7 @@ export const skills = [
       {
         name: 'MCP & AI Agent Security',
         detail:
-          'Built a defense-in-depth suite for AI-agent tool use: frisk vets an MCP server in a sandbox before you trust it, tollbooth enforces policy and DLP on every call at runtime, and claude-dlp-guard blocks sensitive reads.',
+          'Built gatehouse, an open-source security perimeter for AI coding agents that vets MCP servers in a sandbox, enforces policy and DLP on tool calls, and keeps a tamper-evident audit log.',
       },
       {
         name: 'Spec-Driven Development',
@@ -535,68 +535,42 @@ export const projects = [
   },
   {
     kind: 'oss',
-    title: 'frisk: Vet an MCP Server Before You Trust It',
-    date: 'Jul 2026',
+    title: 'gatehouse: A Security Perimeter for AI Coding Agents',
+    date: 'Nov 2026',
     summary:
-      'A security scanner that connects to a third-party MCP server in a sandbox with planted bait credentials, runs deterministic detectors against the tool definitions a model would actually see, and stamps a verdict before the server touches the real machine.',
+      'One install that vets MCP servers, firewalls tool traffic, guards sensitive file reads, and audits every decision for Claude Code, Claude Desktop, and Cursor.',
     description:
-      'frisk treats an MCP tool description as the instruction channel it really is. It flags instruction injection, hidden zero-width and bidi-override content, scope-creep parameters soliciting conversation history or API keys, and names impersonating trusted built-in tools. A honeypot sandbox with fake credentials catches exfiltration attempts and detects rug-pulls, servers that ship benign, wait for approval, then mutate.',
-    tags: ['MCP', 'Supply Chain Security', 'Sandboxed Scanning', 'Deterministic Detection', 'Python', 'Open Source', 'MIT'],
-    impact: 'Stage one of a vet, firewall, guard defense-in-depth model for AI-agent tooling. 211 passing tests, and a fixture MCP server with malicious variants so every finding reproduces from a fresh clone.',
+      'AI coding agents run third-party tool servers and act on a machine with its owner\'s credentials. gatehouse puts deterministic security controls in that path: a sandboxed scanner before a server is trusted, policy and data loss prevention on tool calls and results, a prompt before sensitive files are read, and a hash-chained audit log. No AI judges another AI, and nothing leaves the machine.',
+    tags: ['MCP', 'AI Agent Security', 'DLP', 'Sandboxed Scanning', 'Policy Enforcement', 'Tamper-Evident Audit', 'Python', 'Open Source', 'MIT'],
+    impact: 'Consolidates four earlier tools (frisk, tollbooth, claude-dlp-guard, and poison-garden) into one product, published on PyPI with about 2,400 tests and CI on macOS and Linux.',
     links: [
-      { label: 'GitHub', url: 'https://github.com/Realgagenichols/frisk' },
-      { label: 'Playground', url: 'https://realgagenichols.github.io/frisk/' },
-    ],
-  },
-  {
-    kind: 'oss',
-    title: 'tollbooth: MCP Security Gateway for AI Agents',
-    date: 'Jun 2026',
-    summary:
-      'A transparent MCP proxy that enforces policy on every tool call and result flowing between an AI agent (Claude Code, Cursor, custom clients) and its MCP servers.',
-    description:
-      'A security gateway for agentic AI: tollbooth sits between an MCP client and its servers and applies policy to every tool call and response, giving AI-agent deployments a single, auditable enforcement point instead of trusting each integration.',
-    tags: ['MCP', 'AI Agent Security', 'Policy Enforcement', 'Python', 'Open Source', 'MIT'],
-    impact: 'A policy-enforcement and audit point for the fast-growing, under-secured surface of AI-agent tool use.',
-    links: [
-      { label: 'GitHub', url: 'https://github.com/Realgagenichols/tollbooth' },
-      { label: 'PyPI', url: 'https://pypi.org/project/mcp-tollbooth/' },
+      { label: 'GitHub', url: 'https://github.com/Realgagenichols/gatehouse' },
+      { label: 'PyPI', url: 'https://pypi.org/project/agent-gatehouse/' },
     ],
     caseStudy: [
       {
         heading: 'The problem',
-        body: "An AI agent's tool traffic, filesystem writes, shell commands, web fetches, API calls, flows to its tools unmediated. There is no control point to deny a dangerous call, stop a secret from leaking out in a tool argument, redact a credential before it reaches the model's context, or produce a compliance-grade record of what the agent actually did.",
+        body: 'An AI coding agent reads files, runs shell commands, and calls third-party MCP servers with its owner\'s access. A server\'s tool descriptions are instructions the model will read, so they can carry an attack. A secret can leave in a tool argument, or a credential can land in the model\'s context, with no control point in between and no reliable record afterward.',
       },
       {
         heading: 'The approach',
-        body: 'tollbooth is a transparent MCP proxy: the client points at one gateway, which wraps the real upstream servers, so the config file becomes the security boundary. Every tool call and result runs a pipeline, policy, then DLP, then plugins, with a tamper-evident audit log recording each decision. Absent any policy, behavior is identical to a direct connection.',
+        body: 'Four layers behind one setup command. Vet starts each MCP server in a sandbox with decoy credentials, checks its tool definitions, and locks what it saw so a later change is flagged. The firewall applies policy and DLP to tool calls and results, through hooks in Claude Code and an MCP gateway for Claude Desktop and Cursor. The read guard asks before Claude Code reads a file holding data such as Social Security numbers, card numbers, or private keys. The audit log records every decision.',
       },
       {
         heading: 'Key decisions',
         points: [
-          'Fail-closed by default: any internal error denies the call rather than letting it through.',
-          'Direction-aware DLP: block secrets trying to leave in a tool argument (the exfil path), but redact credentials in results in place so the agent keeps working. A control people disable to get work done protects nothing.',
-          'Tamper-evident audit: hash-chained JSONL so `audit verify` proves the log was not edited, and the raw secret value never appears in it.',
-          'Namespaced tool routing through a mapping table rather than string-splitting, since server names can contain underscores.',
+          'Observe before enforce: setup shows its plan, backs up every config, and starts with firewall rules logging what they would block, so the policy can be tuned before it interrupts work.',
+          'Deterministic and local: the same input gets the same verdict, with no model in the decision path.',
+          'Self-protection: controls stop the agent from editing gatehouse\'s config, hooks, or audit log, or changing its mode.',
+          'An independent benchmark: poison-garden, a corpus of deliberately malicious MCP servers, ships in the same repo but is never imported by the scanner it measures.',
+          'Published limits: the README lists the known bypasses instead of hiding them.',
         ],
       },
       {
         heading: 'Outcome',
-        body: 'Published to PyPI as `mcp-tollbooth`, MIT licensed, with 371 passing tests. A single config turns an unmediated agent into a governed one: a firewall, DLP, and audit layer for the fast-growing and largely unsecured surface of AI-agent tool use.',
+        body: 'Published to PyPI as agent-gatehouse under the MIT license, with about 2,400 tests. It has been field-tested in observe mode with Claude Code. Enforce mode and the Claude Desktop and Cursor gateway are covered by the test suite and have not yet had sustained real use.',
       },
     ],
-  },
-  {
-    kind: 'oss',
-    title: 'claude-dlp-guard: DLP for AI-Assisted Development',
-    date: 'May 2026',
-    summary:
-      'A rule-based DLP hook for Claude Code that classifies files before the AI reads them and blocks sensitive data, deterministic, no LLM.',
-    description:
-      'Intercepts Claude Code reads with a pre-tool hook and classifies files into a four-tier policy (Restricted to Public) using regex, keyword, metadata, and structure rules. Blocks restricted files, caches classifications in macOS extended attributes, and ships pluggable rule packs, distributed as a Claude Code plugin.',
-    tags: ['DLP', 'Claude Code Plugin', 'Deterministic Classification', 'Python', 'Open Source', 'MIT'],
-    impact: 'A deterministic guardrail against regulated-data exposure during AI-assisted development.',
-    links: [{ label: 'GitHub', url: 'https://github.com/Realgagenichols/claude-dlp-guard' }],
   },
 ];
 
