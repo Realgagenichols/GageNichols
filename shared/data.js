@@ -563,12 +563,11 @@ export const projects = [
           'Deterministic and local: the same input gets the same verdict, with no model in the decision path.',
           'Self-protection: controls stop the agent from editing gatehouse\'s config, hooks, or audit log, or changing its mode.',
           'An independent benchmark: poison-garden, a corpus of deliberately malicious MCP servers, ships in the same repo but is never imported by the scanner it measures.',
-          'Published limits: the README lists the known bypasses instead of hiding them.',
         ],
       },
       {
         heading: 'Outcome',
-        body: 'Published to PyPI as agent-gatehouse under the MIT license, with about 2,400 tests. It has been field-tested in observe mode with Claude Code. Enforce mode and the Claude Desktop and Cursor gateway are covered by the test suite and have not yet had sustained real use.',
+        body: 'A single open-source package, published to PyPI as agent-gatehouse, that takes an AI coding agent from unmediated access to vetted servers, policy-checked tool calls, guarded file reads, and a verifiable audit trail. One command finds the supported agents on a machine and wires them in, and one command removes it and restores the original configs. About 2,400 tests back it, run in CI on macOS and Linux.',
       },
     ],
   },
