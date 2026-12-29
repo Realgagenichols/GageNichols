@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
+import { webAnalytics } from './analytics.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -9,7 +10,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 // `base: './'` produces relative asset URLs so the site works whether deployed
 // at the repo root or under a project page path.
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), webAnalytics()],
   base: './',
   resolve: {
     alias: {

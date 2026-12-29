@@ -138,6 +138,8 @@ the source or the build output.
   fails if any private string slips through.
 - It scans in two tiers: targeted strings everywhere, broad heuristics against source only, so
   minified bundles do not produce noisy false positives.
+- Page views are counted with Cloudflare Web Analytics, which is **cookieless** and loads only on
+  the deployed site. Local builds and the dev server carry no analytics.
 
 ```bash
 npm run pii:scan
